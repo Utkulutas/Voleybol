@@ -13,9 +13,25 @@
       --text: #F8FAFC;
       --muted: #94A3B8;
       --accent: #FACC15;
+      --accent-text: #080E1E;
       --court-outer: #0D2B3E;
       --court-inner: #1E3A8A;
       --line: #FFFFFF;
+      --net: #FACC15;
+    }
+    body.light {
+      --bg: #E2E8F0;
+      --card: #FFFFFF;
+      --sub: #F1F5F9;
+      --border: #CBD5E1;
+      --text: #0F172A;
+      --muted: #475569;
+      --accent: #1D4ED8;
+      --accent-text: #FFFFFF;
+      --court-outer: #14848B;
+      --court-inner: #D96B38;
+      --line: #FFFFFF;
+      --net: #FFFFFF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
@@ -114,16 +130,36 @@
     .ev-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ev-score { color: var(--muted); font-weight: 800; }
     .court-outer {
-      flex: 1; background: var(--court-outer); border-radius: 16px; padding: 12px; display: flex;
+      flex: 1; background: var(--court-outer); border-radius: 16px; padding: 20px 10px; display: flex;
     }
     .court-inner {
-      flex: 1; background: var(--court-inner); border: 2.5px solid var(--line); border-radius: 6px;
-      display: flex; position: relative; min-height: 240px;
+      flex: 1; background: var(--court-inner); border: 2.5px solid var(--line);
+      display: flex; position: relative; min-height: 240px; overflow: visible;
     }
-    .half { flex: 1; display: flex; position: relative; }
-    .net { width: 5px; background: var(--accent); }
-    .attack { width: 2px; background: var(--line); }
-    .zone { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 10px 4px; }
+    .half { flex: 1; display: flex; position: relative; padding: 6px 0; }
+    .net-wrap {
+      width: 3.5px; background: var(--net); position: relative; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .net-post-top, .net-post-bottom {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF;
+      border: 1.5px solid rgba(8,14,30,0.25); z-index: 6;
+    }
+    .net-post-top { top: -16px; }
+    .net-post-bottom { bottom: -16px; }
+    .attack-wrap {
+      width: 3px; position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
+    }
+    .attack-solid { width: 2.5px; flex: 1; background: var(--line); }
+    .attack-dash-top, .attack-dash-bottom {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 0; height: 12px; border-left: 2.5px dashed var(--line);
+    }
+    .attack-dash-top { top: -14px; }
+    .attack-dash-bottom { bottom: -14px; }
+    .zone-back { flex: 2; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
+    .zone-front { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
     .token {
       width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
       display: flex; align-items: center; justify-content: center;
@@ -156,7 +192,10 @@
       <span id="statusBadge" class="badge hidden"><span class="dot"></span><span id="statusText">CANLI</span></span>
     </div>
     <div id="topMeta" class="meta">Canlı Maç İzleyici</div>
-    <button id="changeRoomBtn" class="btn hidden" onclick="showJoinView()">Oda Değiştir</button>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button id="themeToggleBtn" class="btn" onclick="toggleTheme()" title="Tema Değiştir">☀️ Açık</button>
+      <button id="changeRoomBtn" class="btn hidden" onclick="showJoinView()">Oda Değiştir</button>
+    </div>
   </div>
 
   <div id="timerBanner" class="banner"></div>
@@ -196,6 +235,22 @@
 
     let activeCode = null;
     let pollTimer = null;
+
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light', isLight);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isLight ? '🌙 Koyu' : '☀️ Açık';
+      try { localStorage.setItem('vh_watch_theme', mode); } catch (e) {}
+    }
+    function toggleTheme() {
+      const next = document.body.classList.contains('light') ? 'dark' : 'light';
+      applyTheme(next);
+    }
+    try {
+      const savedTheme = localStorage.getItem('vh_watch_theme');
+      if (savedTheme === 'light') applyTheme('light');
+    } catch (e) {}
 
     function normalizeCode(raw) {
       const cleaned = (raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -298,9 +353,10 @@
         (team.hasTeamYellowCard ? '<div class="card-w"></div>' : '') +
         (team.teamDelayBadge ? '<div class="card-g" style="background:' + (team.teamDelayBadge === 'DP' ? '#EF4444;color:#fff' : '#FACC15;color:#080E1E') + '">G</div>' : '') +
         '</div>';
-      const backHtml = '<div class="zone">' + back.map(tokenHtml).join('') + '</div>';
-      const frontHtml = '<div class="zone">' + front.map(tokenHtml).join('') + '</div>';
-      return '<div class="half">' + corners + (label === 'A' ? backHtml + '<div class="attack"></div>' + frontHtml : frontHtml + '<div class="attack"></div>' + backHtml) + '</div>';
+      const backHtml = '<div class="zone-back">' + back.map(tokenHtml).join('') + '</div>';
+      const frontHtml = '<div class="zone-front">' + front.map(tokenHtml).join('') + '</div>';
+      const attackHtml = '<div class="attack-wrap"><div class="attack-dash-top"></div><div class="attack-solid"></div><div class="attack-dash-bottom"></div></div>';
+      return '<div class="half">' + corners + (label === 'A' ? backHtml + attackHtml + frontHtml : frontHtml + attackHtml + backHtml) + '</div>';
     }
 
     function renderPayload(p) {
@@ -360,8 +416,9 @@
         .map((s) => '<div class="set-chip"><span>Set ' + s.setNumber + '</span>' + s.homeScore + ' - ' + s.awayScore + '</div>')
         .join('');
 
+      const netHtml = '<div class="net-wrap"><div class="net-post-top"></div><div class="net-post-bottom"></div></div>';
       document.getElementById('courtInner').innerHTML =
-        renderHalf(left, 'A', leftSrv) + '<div class="net"></div>' + renderHalf(right, 'B', rightSrv);
+        renderHalf(left, 'A', leftSrv) + netHtml + renderHalf(right, 'B', rightSrv);
     }
 
     // URL'de ?code=VH-4829 veya ?watch=VH-4829 varsa doğrudan bağlan
