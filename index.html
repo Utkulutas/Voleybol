@@ -17,7 +17,7 @@
       --court-outer: #0D2B3E;
       --court-inner: #1E3A8A;
       --line: #FFFFFF;
-      --net: #FACC15;
+      --net: #FFFFFF;
     }
     body.light {
       --bg: #E2E8F0;
@@ -31,7 +31,7 @@
       --court-outer: #14848B;
       --court-inner: #D96B38;
       --line: #FFFFFF;
-      --net: #0F172A;
+      --net: #FFFFFF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
@@ -142,8 +142,14 @@
     .ev-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ev-score { color: var(--muted); font-weight: 800; }
     .court-outer {
-      flex: 1; background: var(--court-outer); border-radius: 16px; padding: 20px 10px; display: flex;
+      flex: 1; background: var(--court-outer); border-radius: 16px; padding: 20px 28px; display: flex; position: relative;
     }
+    .outside-ball {
+      position: absolute; width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(8, 14, 30, 0.45); display: flex; align-items: center; justify-content: center; z-index: 8;
+    }
+    .outside-ball.pos-a { left: 2px; bottom: 24px; }
+    .outside-ball.pos-b { right: 2px; top: 24px; }
     .court-inner {
       flex: 1; background: var(--court-inner); border: 2.5px solid var(--line);
       display: flex; position: relative; min-height: 240px; overflow: visible;
@@ -233,6 +239,7 @@
     </div>
     <div class="right-col">
       <div class="court-outer">
+        <div id="outsideServeBall" class="outside-ball pos-a"></div>
         <div id="courtInner" class="court-inner"></div>
       </div>
     </div>
@@ -383,12 +390,12 @@
         const isCap = num !== null && num === team.captainNumber;
         const isSrv = pos === 1 && isServing;
         const bg = isLib ? team.liberoColor : team.jerseyColor;
-        const fg = isLightHex(bg) ? '#080E1E' : '#FFFFFF';
-        const ringColor = isSrv ? getServerRingColor(bg) : '#FFFFFF';
-        return '<div class="token' + (isSrv ? ' srv' : '') + '" style="background:' + bg + ';color:' + fg + ';border-color:' + ringColor + '">' +
+        const darkText = isLightHex(bg);
+        const fg = darkText ? '#080E1E' : '#FFFFFF';
+        const ringColor = darkText ? '#0F172A' : '#FFFFFF';
+        return '<div class="token" style="background:' + bg + ';color:' + fg + ';border-color:' + ringColor + '">' +
           (num !== null ? num : '-') +
           (isCap ? '<span class="cap-badge">C</span>' : '') +
-          (isSrv ? '<span class="ball-badge">' + volleyIconSvg(13, '#080E1E', '#FACC15') + '</span>' : '') +
           '</div>';
       };
       const corners = '<div class="corner-cards ' + (label === 'A' ? 'left' : 'right') + '">' +
@@ -457,6 +464,12 @@
       document.getElementById('setsStrip').innerHTML = (p.completedSets || [])
         .map((s) => '<div class="set-chip"><span>Set ' + s.setNumber + '</span>' + s.homeScore + ' - ' + s.awayScore + '</div>')
         .join('');
+
+      const ballEl = document.getElementById('outsideServeBall');
+      if (ballEl) {
+        ballEl.className = 'outside-ball ' + (leftSrv ? 'pos-a' : 'pos-b');
+        ballEl.innerHTML = volleyIconSvg(19, '#FFFFFF', '#080E1E');
+      }
 
       const netHtml = '<div class="net-wrap"><div class="net-post-top"></div><div class="net-post-bottom"></div></div>';
       document.getElementById('courtInner').innerHTML =
