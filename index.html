@@ -172,10 +172,11 @@
     .attack-solid { width: 2.5px; flex: 1; background: var(--line); }
     .attack-dash-top, .attack-dash-bottom {
       position: absolute; left: 50%; transform: translateX(-50%);
-      width: 0; height: 12px; border-left: 2.5px dashed var(--line);
+      width: 2.5px; height: 14px;
+      background: repeating-linear-gradient(to bottom, var(--line) 0 3px, transparent 3px 5.5px);
     }
-    .attack-dash-top { top: -15px; }
-    .attack-dash-bottom { bottom: -15px; }
+    .attack-dash-top { top: -16px; }
+    .attack-dash-bottom { bottom: -16px; }
     .zone-back { flex: 1.45; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 8px 4px; }
     .zone-front { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 8px 4px; }
     .token {
