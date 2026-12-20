@@ -160,18 +160,22 @@
     }
     .net-post-top { top: -16px; }
     .net-post-bottom { bottom: -16px; }
-    .attack-wrap {
-      width: 3px; position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
+    .attack-abs {
+      position: absolute; top: 0; bottom: 0; width: 2.5px; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; z-index: 2;
     }
+    .attack-abs.left-side { right: 33.3%; }
+    .attack-abs.right-side { left: 33.3%; }
     .attack-solid { width: 2.5px; flex: 1; background: var(--line); }
-    .attack-dash-top, .attack-dash-bottom {
+    .dash-stack-top, .dash-stack-bottom {
       position: absolute; left: 50%; transform: translateX(-50%);
-      width: 0; height: 12px; border-left: 2.5px dashed var(--line);
+      display: flex; flex-direction: column; gap: 2.5px;
     }
-    .attack-dash-top { top: -14px; }
-    .attack-dash-bottom { bottom: -14px; }
-    .zone-back { flex: 2; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
-    .zone-front { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
+    .dash-stack-top { top: -16px; }
+    .dash-stack-bottom { bottom: -16px; }
+    .dash-piece { width: 2.5px; height: 3.5px; background: var(--line); }
+    .zone-back { width: 66.7%; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
+    .zone-front { width: 33.3%; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
     .token {
       width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
       display: flex; align-items: center; justify-content: center;
@@ -372,8 +376,9 @@
         '</div>';
       const backHtml = '<div class="zone-back">' + back.map(tokenHtml).join('') + '</div>';
       const frontHtml = '<div class="zone-front">' + front.map(tokenHtml).join('') + '</div>';
-      const attackHtml = '<div class="attack-wrap"><div class="attack-dash-top"></div><div class="attack-solid"></div><div class="attack-dash-bottom"></div></div>';
-      return '<div class="half">' + corners + (label === 'A' ? backHtml + attackHtml + frontHtml : frontHtml + attackHtml + backHtml) + '</div>';
+      const dashes = '<div class="dash-piece"></div><div class="dash-piece"></div><div class="dash-piece"></div>';
+      const attackHtml = '<div class="attack-abs ' + (label === 'A' ? 'left-side' : 'right-side') + '"><div class="dash-stack-top">' + dashes + '</div><div class="attack-solid"></div><div class="dash-stack-bottom">' + dashes + '</div></div>';
+      return '<div class="half">' + corners + (label === 'A' ? backHtml + frontHtml : frontHtml + backHtml) + attackHtml + '</div>';
     }
 
     function renderPayload(p) {
