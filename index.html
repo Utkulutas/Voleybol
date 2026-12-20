@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Voleybol Hakem • Canlı Maç Ekranı</title>
+  <style>
+    :root {
+      --bg: #080E1E;
+      --card: #101B36;
+      --sub: #0B152C;
+      --border: #1E325C;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #FACC15;
+      --court-outer: #0D2B3E;
+      --court-inner: #1E3A8A;
+      --line: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 900; color: #fff; background: #DC2626;
+    }
+    .badge.ended { background: #16A34A; }
+    .badge.paused { background: #64748B; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+    .meta { font-size: 12px; color: var(--muted); font-weight: 700; text-align: center; }
+    .meta strong { color: var(--accent); }
+    .btn {
+      background: var(--sub); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 11px; border-radius: 9px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #080E1E; border-color: var(--accent); }
+    .banner {
+      background: var(--accent); color: #080E1E; text-align: center; padding: 7px 12px;
+      font-weight: 900; font-size: 13px; display: none;
+    }
+    .banner.win { background: #16A34A; color: #fff; }
+    .join-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .join-card {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px;
+    }
+    .join-card h1 { font-size: 20px; font-weight: 900; }
+    .join-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .code-input {
+      width: 100%; height: 52px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--sub); color: var(--text); font-size: 22px; font-weight: 900;
+      text-align: center; letter-spacing: 3px; text-transform: uppercase; outline: none;
+    }
+    .main {
+      flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px;
+      max-width: 1400px; width: 100%; margin: 0 auto;
+    }
+    @media (min-width: 820px) {
+      .main { flex-direction: row; align-items: stretch; }
+      .left-col { width: 45%; display: flex; flex-direction: column; gap: 10px; }
+      .right-col { flex: 1; display: flex; flex-direction: column; }
+    }
+    .left-col { display: flex; flex-direction: column; gap: 10px; }
+    .right-col { flex: 1; display: flex; flex-direction: column; min-height: 250px; }
+    .scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 820px) { .scores-grid { grid-template-columns: 1fr; } }
+    .team-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    }
+    .team-card.serving { border: 2px solid var(--accent); }
+    .team-head { display: flex; align-items: center; gap: 6px; }
+    .color-bar { width: 5px; height: 20px; border-radius: 3px; flex-shrink: 0; }
+    .court-tag {
+      width: 21px; height: 21px; border-radius: 6px; background: var(--accent); color: #080E1E;
+      font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .team-name { flex: 1; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sets-box { text-align: center; min-width: 30px; }
+    .sets-box small { font-size: 9px; color: var(--muted); font-weight: 800; display: block; }
+    .sets-box strong { font-size: 20px; color: var(--accent); font-weight: 900; }
+    .big-score { font-size: 40px; font-weight: 900; line-height: 1; }
+    .pills-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .pill {
+      background: var(--sub); border: 1px solid var(--border); border-radius: 7px;
+      padding: 4px 5px; font-size: 10px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    @media (min-width: 820px) {
+      .team-card { padding: 12px; gap: 8px; }
+      .team-name { font-size: 15px; }
+      .big-score { font-size: 50px; }
+      .pill { font-size: 11px; padding: 4px 8px; }
+    }
+    .sets-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .set-chip {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .set-chip span { color: var(--muted); margin-right: 6px; font-weight: 700; }
+    .events-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .events-card h3 { font-size: 10px; letter-spacing: 0.8px; color: var(--muted); font-weight: 900; }
+    .ev-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .ev-set { color: var(--accent); font-weight: 900; min-width: 24px; }
+    .ev-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-score { color: var(--muted); font-weight: 800; }
+    .court-outer {
+      flex: 1; background: var(--court-outer); border-radius: 16px; padding: 12px; display: flex;
+    }
+    .court-inner {
+      flex: 1; background: var(--court-inner); border: 2.5px solid var(--line); border-radius: 6px;
+      display: flex; position: relative; min-height: 240px;
+    }
+    .half { flex: 1; display: flex; position: relative; }
+    .net { width: 5px; background: var(--accent); }
+    .attack { width: 2px; background: var(--line); }
+    .zone { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 10px 4px; }
+    .token {
+      width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; position: relative;
+    }
+    .token.srv { border: 3px solid var(--accent); }
+    .cap-badge {
+      position: absolute; bottom: -4px; right: -4px; width: 17px; height: 17px; border-radius: 50%;
+      background: var(--accent); color: #080E1E; border: 1px solid #080E1E;
+      font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .ball-badge {
+      position: absolute; top: -5px; left: -5px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); color: #080E1E; border: 1px solid #080E1E;
+      font-size: 11px; display: flex; align-items: center; justify-content: center;
+    }
+    .corner-cards { position: absolute; top: 5px; display: flex; flex-direction: column; gap: 3px; z-index: 5; }
+    .corner-cards.left { left: 5px; }
+    .corner-cards.right { right: 5px; }
+    .card-w { width: 12px; height: 16px; border-radius: 2px; background: #FACC15; border: 1px solid #080E1E; }
+    .card-p { width: 12px; height: 16px; border-radius: 2px; background: #EF4444; border: 1px solid #080E1E; }
+    .card-g { padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: 900; border: 1px solid #080E1E; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span>🏐 VOLEYBOL HAKEM</span>
+      <span id="statusBadge" class="badge hidden"><span class="dot"></span><span id="statusText">CANLI</span></span>
+    </div>
+    <div id="topMeta" class="meta">Canlı Maç İzleyici</div>
+    <button id="changeRoomBtn" class="btn hidden" onclick="showJoinView()">Oda Değiştir</button>
+  </div>
+
+  <div id="timerBanner" class="banner"></div>
+
+  <!-- Oda Kodu Giriş Ekranı -->
+  <div id="joinView" class="join-wrap">
+    <div class="join-card">
+      <h1>Canlı Maç Ekranı</h1>
+      <p>Hakem cihazında paylaşılan oda kodunu girerek maçı uygulama indirmeden canlı ve salt-okunur izleyebilirsiniz.</p>
+      <input id="codeInput" class="code-input" placeholder="VH-4829" maxlength="8" />
+      <button class="btn primary" style="height:46px;font-size:15px" onclick="connectFromInput()">İzlemeye Başla</button>
+      <p id="joinError" style="color:#EF4444;font-weight:700;display:none"></p>
+    </div>
+  </div>
+
+  <!-- Canlı Maç Ekranı -->
+  <div id="watchView" class="main hidden">
+    <div class="left-col">
+      <div id="scoresGrid" class="scores-grid"></div>
+      <div id="setsStrip" class="sets-strip"></div>
+    </div>
+    <div class="right-col">
+      <div class="court-outer">
+        <div id="courtInner" class="court-inner"></div>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;font-size:11px;color:var(--muted);padding:6px 0 8px;font-weight:700">
+    Voleybol Hakem • Geliştirici: Utku Ulutaş
+  </div>
+
+  <script>
+    // Supabase bilgileri (src/config/supabaseConfig.ts ile aynı değerler girilir)
+    const SUPABASE_URL = 'https://qlsphtiwuwatunzjwusi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_EenQRlhwe3X1WI9OBHMgfw_qEp0N2da';
+    const TABLE_NAME = 'live_matches';
+
+    let activeCode = null;
+    let pollTimer = null;
+
+    function normalizeCode(raw) {
+      const cleaned = (raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!cleaned) return '';
+      if (cleaned.startsWith('VH') && cleaned.length > 2) return 'VH-' + cleaned.slice(2, 6);
+      return 'VH-' + cleaned.slice(0, 4);
+    }
+
+    function isLightHex(hex) {
+      if (!hex) return false;
+      const c = hex.replace('#', '');
+      if (c.length !== 6) return false;
+      const r = parseInt(c.slice(0, 2), 16);
+      const g = parseInt(c.slice(2, 4), 16);
+      const b = parseInt(c.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor((sec || 0) / 60);
+      const s = (sec || 0) % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function showJoinView(errMsg) {
+      if (pollTimer) clearInterval(pollTimer);
+      activeCode = null;
+      document.getElementById('watchView').classList.add('hidden');
+      document.getElementById('joinView').classList.remove('hidden');
+      document.getElementById('statusBadge').classList.add('hidden');
+      document.getElementById('changeRoomBtn').classList.add('hidden');
+      document.getElementById('timerBanner').style.display = 'none';
+      const errEl = document.getElementById('joinError');
+      if (errMsg) { errEl.textContent = errMsg; errEl.style.display = 'block'; }
+      else { errEl.style.display = 'none'; }
+    }
+
+    function connectFromInput() {
+      const code = normalizeCode(document.getElementById('codeInput').value);
+      if (!code || code.length < 4) {
+        showJoinView('Lütfen geçerli bir oda kodu girin (ör. VH-4829).');
+        return;
+      }
+      startWatching(code);
+    }
+
+    async function fetchRoom(code) {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        showJoinView('Supabase bağlantısı henüz yapılandırılmadı. Hakem uygulaması yayınlandığında otomatik aktif olacaktır.');
+        return;
+      }
+      try {
+        const url = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + TABLE_NAME + '?room_code=eq.' + encodeURIComponent(code) + '&select=payload';
+        const headers = { apikey: SUPABASE_ANON_KEY };
+        if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+          headers.Authorization = 'Bearer ' + SUPABASE_ANON_KEY;
+        }
+        const res = await fetch(url, { headers });
+        if (!res.ok) return;
+        const rows = await res.json();
+        const payload = rows && rows[0] ? rows[0].payload : null;
+        if (!payload) {
+          document.getElementById('topMeta').innerHTML = 'Oda: <strong>' + code + '</strong> • Hakem yayını bekleniyor...';
+          return;
+        }
+        renderPayload(payload);
+      } catch (e) {
+        // Geçici ağ kopmalarında bir sonraki periyotta tekrar dener
+      }
+    }
+
+    function startWatching(code) {
+      activeCode = code;
+      document.getElementById('codeInput').value = code;
+      document.getElementById('joinView').classList.add('hidden');
+      document.getElementById('watchView').classList.remove('hidden');
+      document.getElementById('changeRoomBtn').classList.remove('hidden');
+      if (pollTimer) clearInterval(pollTimer);
+      fetchRoom(code);
+      pollTimer = setInterval(() => fetchRoom(code), 1500);
+    }
+
+    function renderHalf(team, label, isServing) {
+      const back = label === 'A' ? [5, 6, 1] : [1, 6, 5];
+      const front = label === 'A' ? [4, 3, 2] : [2, 3, 4];
+      const tokenHtml = (pos) => {
+        const num = team.lineup[pos];
+        const isLib = num !== null && num === team.activeLibero;
+        const isCap = num !== null && num === team.captainNumber;
+        const isSrv = pos === 1 && isServing;
+        const bg = isLib ? team.liberoColor : team.jerseyColor;
+        const fg = isLightHex(bg) ? '#080E1E' : '#FFFFFF';
+        return '<div class="token' + (isSrv ? ' srv' : '') + '" style="background:' + bg + ';color:' + fg + '">' +
+          (num !== null ? num : '-') +
+          (isCap ? '<span class="cap-badge">C</span>' : '') +
+          (isSrv ? '<span class="ball-badge">🏐</span>' : '') +
+          '</div>';
+      };
+      const corners = '<div class="corner-cards ' + (label === 'A' ? 'left' : 'right') + '">' +
+        (team.hasTeamYellowCard ? '<div class="card-w"></div>' : '') +
+        (team.teamDelayBadge ? '<div class="card-g" style="background:' + (team.teamDelayBadge === 'DP' ? '#EF4444;color:#fff' : '#FACC15;color:#080E1E') + '">G</div>' : '') +
+        '</div>';
+      const backHtml = '<div class="zone">' + back.map(tokenHtml).join('') + '</div>';
+      const frontHtml = '<div class="zone">' + front.map(tokenHtml).join('') + '</div>';
+      return '<div class="half">' + corners + (label === 'A' ? backHtml + '<div class="attack"></div>' + frontHtml : frontHtml + '<div class="attack"></div>' + backHtml) + '</div>';
+    }
+
+    function renderPayload(p) {
+      const badge = document.getElementById('statusBadge');
+      const statusText = document.getElementById('statusText');
+      badge.classList.remove('hidden', 'ended', 'paused');
+      if (p.isMatchCompleted) { badge.classList.add('ended'); statusText.textContent = 'MAÇ BİTTİ'; }
+      else if (p.isLive) { statusText.textContent = 'CANLI'; }
+      else { badge.classList.add('paused'); statusText.textContent = 'YAYIN DURDU'; }
+
+      document.getElementById('topMeta').innerHTML =
+        '<strong>' + p.roomCode + '</strong> • ' + p.setNumber + '. SET • ' + fmtTime(p.matchElapsedSec) +
+        (p.tournamentName ? ' • ' + p.tournamentName : '');
+
+      const banner = document.getElementById('timerBanner');
+      if (p.isMatchCompleted && p.winnerName) {
+        banner.className = 'banner win';
+        banner.style.display = 'block';
+        banner.textContent = '🏆 MAÇ TAMAMLANDI • Kazanan: ' + p.winnerName + ' (' + p.home.setsWon + ' - ' + p.away.setsWon + ')';
+      } else if (p.activeTimer) {
+        banner.className = 'banner';
+        banner.style.display = 'block';
+        banner.textContent = '⏱ ' + p.activeTimer.title + ' • ' + p.activeTimer.secondsLeft + ' sn';
+      } else {
+        banner.style.display = 'none';
+      }
+
+      const sideAKey = p.homeCourtSide === 'A' ? 'home' : 'away';
+      const sideBKey = p.homeCourtSide === 'A' ? 'away' : 'home';
+      const left = p[sideAKey];
+      const right = p[sideBKey];
+      const leftSrv = p.servingTeam === sideAKey;
+      const rightSrv = p.servingTeam === sideBKey;
+
+      const cardHtml = (t, lbl, srv) =>
+        '<div class="team-card' + (srv ? ' serving' : '') + '">' +
+          '<div class="team-head">' +
+            '<div class="color-bar" style="background:' + t.jerseyColor + '"></div>' +
+            '<div class="court-tag">' + lbl + '</div>' +
+            '<div class="team-name">' + t.name + '</div>' +
+            (srv ? '<span>🏐</span>' : '') +
+          '</div>' +
+          '<div class="score-row">' +
+            '<div class="sets-box"><small>SET</small><strong>' + t.setsWon + '</strong></div>' +
+            '<div class="big-score">' + t.score + '</div>' +
+            '<div style="width:20px"></div>' +
+          '</div>' +
+          '<div class="pills-bottom">' +
+            '<div class="pill">Mola ' + t.timeoutsUsed + '/' + t.maxTimeoutsPerSet + '</div>' +
+            '<div class="pill">Değ. ' + t.substitutionsUsed + (t.maxSubstitutionsPerSet !== null ? '/' + t.maxSubstitutionsPerSet : '') + '</div>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('scoresGrid').innerHTML = cardHtml(left, 'A', leftSrv) + cardHtml(right, 'B', rightSrv);
+
+      document.getElementById('setsStrip').innerHTML = (p.completedSets || [])
+        .map((s) => '<div class="set-chip"><span>Set ' + s.setNumber + '</span>' + s.homeScore + ' - ' + s.awayScore + '</div>')
+        .join('');
+
+      document.getElementById('courtInner').innerHTML =
+        renderHalf(left, 'A', leftSrv) + '<div class="net"></div>' + renderHalf(right, 'B', rightSrv);
+    }
+
+    // URL'de ?code=VH-4829 veya ?watch=VH-4829 varsa doğrudan bağlan
+    const params = new URLSearchParams(window.location.search);
+    const initial = normalizeCode(params.get('code') || params.get('watch'));
+    if (initial) startWatching(initial);
+  </script>
+</body>
+</html>
