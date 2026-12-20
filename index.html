@@ -272,8 +272,6 @@
 
     function toggleCourtFlip() {
       flipCourtView = !flipCourtView;
-      const btn = document.getElementById('flipCourtBtn');
-      if (btn) btn.classList.toggle('primary', flipCourtView);
       if (lastPayload) renderPayload(lastPayload);
     }
 
