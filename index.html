@@ -31,7 +31,7 @@
       --court-outer: #14848B;
       --court-inner: #D96B38;
       --line: #FFFFFF;
-      --net: #FFFFFF;
+      --net: #0F172A;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
@@ -148,7 +148,7 @@
       flex: 1; background: var(--court-inner); border: 2.5px solid var(--line);
       display: flex; position: relative; min-height: 240px; overflow: visible;
     }
-    .half { flex: 1; display: flex; position: relative; padding: 6px 0; }
+    .half { flex: 1; display: flex; position: relative; }
     .net-wrap {
       width: 3.5px; background: var(--net); position: relative; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
@@ -166,12 +166,12 @@
     .attack-solid { width: 2.5px; flex: 1; background: var(--line); }
     .attack-dash-top, .attack-dash-bottom {
       position: absolute; left: 50%; transform: translateX(-50%);
-      width: 0; height: 11px; border-left: 2.5px dashed var(--line);
+      width: 0; height: 12px; border-left: 2.5px dashed var(--line);
     }
-    .attack-dash-top { top: -13px; }
-    .attack-dash-bottom { bottom: -13px; }
-    .zone-back { flex: 2; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
-    .zone-front { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
+    .attack-dash-top { top: -15px; }
+    .attack-dash-bottom { bottom: -15px; }
+    .zone-back { flex: 1.45; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 8px 4px; }
+    .zone-front { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 8px 4px; }
     .token {
       width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
       display: flex; align-items: center; justify-content: center;
@@ -201,7 +201,7 @@
   <div class="topbar">
     <div class="brand">
       <span style="display:inline-flex;align-items:center;gap:6px">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FACC15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c2.2 3.2 2.8 6.4 0 9.5"/><path d="M21 15.2c-3.6-.5-6.5.6-9-3.2"/><path d="M3 15.2c3.2-1.8 5.8-1.9 9-3.2"/><path d="M6.2 4.6c2.6 1.5 4.4 3.5 5.2 6"/><path d="M19.4 6.5c-2.2 2.1-4.8 3.1-7.4 3.1"/><path d="M12 21.5c-1.8-2.6-2.4-5.2-1.3-8.1"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FACC15"/><g fill="none" stroke="#080E1E" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.2c2.4 3.4 3 6.7 0 9.8"/><path d="M21.4 15.2c-3.8-.5-6.8.5-9.4-3.2"/><path d="M2.6 15.2c3.4-1.8 6-1.9 9.4-3.2"/><path d="M6.4 4.4c2.5 1.6 4.2 3.6 5 6.1"/><path d="M19.5 6.5c-2.2 2.1-4.8 3.1-7.4 3.1"/><path d="M12 21.8c-1.8-2.6-2.4-5.2-1.3-8.2"/></g></svg>
         VOLEYBOL HAKEM
       </span>
       <span id="statusBadge" class="badge hidden"><span class="dot"></span><span id="statusText">CANLI</span></span>
@@ -345,9 +345,33 @@
       pollTimer = setInterval(() => fetchRoom(code), 1500);
     }
 
-    // Temiz, keskin voleybol topu vektör ikonu
-    function volleyIconSvg(size, color) {
-      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c2.2 3.2 2.8 6.4 0 9.5"/><path d="M21 15.2c-3.6-.5-6.5.6-9-3.2"/><path d="M3 15.2c3.2-1.8 5.8-1.9 9-3.2"/><path d="M6.2 4.6c2.6 1.5 4.4 3.5 5.2 6"/><path d="M19.4 6.5c-2.2 2.1-4.8 3.1-7.4 3.1"/><path d="M12 21.5c-1.8-2.6-2.4-5.2-1.3-8.1"/></svg>';
+    // Uygulamadaki MaterialCommunityIcons "volleyball" ikonuyla birebir aynı içi dolu voleybol topu
+    function volleyIconSvg(size, fillColor, lineColor) {
+      const lc = lineColor || '#080E1E';
+      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" style="display:block;flex-shrink:0" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="10" fill="' + fillColor + '"/>' +
+        '<g fill="none" stroke="' + lc + '" stroke-width="1.7" stroke-linecap="round">' +
+        '<path d="M12 2.2c2.4 3.4 3 6.7 0 9.8"/>' +
+        '<path d="M21.4 15.2c-3.8-.5-6.8.5-9.4-3.2"/>' +
+        '<path d="M2.6 15.2c3.4-1.8 6-1.9 9.4-3.2"/>' +
+        '<path d="M6.4 4.4c2.5 1.6 4.2 3.6 5 6.1"/>' +
+        '<path d="M19.5 6.5c-2.2 2.1-4.8 3.1-7.4 3.1"/>' +
+        '<path d="M12 21.8c-1.8-2.6-2.4-5.2-1.3-8.2"/>' +
+        '</g></svg>';
+    }
+
+    // Servis atan oyuncunun dış halkası için forma rengiyle çakışmayan akıllı kontrast
+    function getServerRingColor(jerseyHex) {
+      const hex = (jerseyHex || '#1D4ED8').replace('#', '');
+      if (hex.length !== 6) return '#FACC15';
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      const dist = Math.sqrt((r - 250) * (r - 250) + (g - 204) * (g - 204) + (b - 21) * (b - 21));
+      if (dist < 135) {
+        return document.body.classList.contains('light') ? '#0F172A' : '#22D3EE';
+      }
+      return '#FACC15';
     }
 
     function renderHalf(team, label, isServing) {
@@ -360,10 +384,11 @@
         const isSrv = pos === 1 && isServing;
         const bg = isLib ? team.liberoColor : team.jerseyColor;
         const fg = isLightHex(bg) ? '#080E1E' : '#FFFFFF';
-        return '<div class="token' + (isSrv ? ' srv' : '') + '" style="background:' + bg + ';color:' + fg + '">' +
+        const ringColor = isSrv ? getServerRingColor(bg) : '#FFFFFF';
+        return '<div class="token' + (isSrv ? ' srv' : '') + '" style="background:' + bg + ';color:' + fg + ';border-color:' + ringColor + '">' +
           (num !== null ? num : '-') +
           (isCap ? '<span class="cap-badge">C</span>' : '') +
-          (isSrv ? '<span class="ball-badge">' + volleyIconSvg(12, '#080E1E') + '</span>' : '') +
+          (isSrv ? '<span class="ball-badge">' + volleyIconSvg(13, '#080E1E', '#FACC15') + '</span>' : '') +
           '</div>';
       };
       const corners = '<div class="corner-cards ' + (label === 'A' ? 'left' : 'right') + '">' +
@@ -414,7 +439,7 @@
             '<div class="color-bar" style="background:' + t.jerseyColor + '"></div>' +
             '<div class="court-tag">' + lbl + '</div>' +
             '<div class="team-name">' + t.name + '</div>' +
-            (srv ? volleyIconSvg(17, '#FACC15') : '') +
+            (srv ? volleyIconSvg(18, '#FACC15', '#080E1E') : '') +
           '</div>' +
           '<div class="score-row">' +
             '<div class="sets-box"><small>SET</small><strong>' + t.setsWon + '</strong></div>' +
