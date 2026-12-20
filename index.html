@@ -148,7 +148,7 @@
       flex: 1; background: var(--court-inner); border: 2.5px solid var(--line);
       display: flex; position: relative; min-height: 240px; overflow: visible;
     }
-    .half { flex: 1; display: flex; position: relative; }
+    .half { flex: 1; display: flex; position: relative; padding: 6px 0; }
     .net-wrap {
       width: 3.5px; background: var(--net); position: relative; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
@@ -160,22 +160,18 @@
     }
     .net-post-top { top: -16px; }
     .net-post-bottom { bottom: -16px; }
-    .attack-abs {
-      position: absolute; top: 0; bottom: 0; width: 2.5px; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; z-index: 2;
+    .attack-wrap {
+      width: 3px; position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
     }
-    .attack-abs.left-side { right: 33.3%; }
-    .attack-abs.right-side { left: 33.3%; }
     .attack-solid { width: 2.5px; flex: 1; background: var(--line); }
-    .dash-stack-top, .dash-stack-bottom {
+    .attack-dash-top, .attack-dash-bottom {
       position: absolute; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; gap: 2.5px;
+      width: 0; height: 11px; border-left: 2.5px dashed var(--line);
     }
-    .dash-stack-top { top: -16px; }
-    .dash-stack-bottom { bottom: -16px; }
-    .dash-piece { width: 2.5px; height: 3.5px; background: var(--line); }
-    .zone-back { width: 66.7%; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
-    .zone-front { width: 33.3%; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
+    .attack-dash-top { top: -13px; }
+    .attack-dash-bottom { bottom: -13px; }
+    .zone-back { flex: 2; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
+    .zone-front { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 6px 4px; }
     .token {
       width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
       display: flex; align-items: center; justify-content: center;
@@ -205,7 +201,7 @@
   <div class="topbar">
     <div class="brand">
       <span style="display:inline-flex;align-items:center;gap:6px">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="#FACC15" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m1 2.07c3.07.38 5.57 2.52 6.54 5.36L13 5.65zm-5 1.01 3.55 2.05L4.07 11.4c.24-2.75 1.81-5.11 3.93-6.32M4.07 13.4l5.86-3.38 1.07.62v6.76l-5.6-3.23c-.7-.8-1.15-1.76-1.33-2.77m7.93 6.53v-7.24l6.89 3.98c-1.39 1.98-3.67 3.26-6.25 3.26-.22 0-.43 0-.64-.04m7.63-5.22-6.63-3.83V7.31l6.88 3.97c.08.45.12.91.12 1.38 0 .7-.13 1.38-.37 2.05"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FACC15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c2.2 3.2 2.8 6.4 0 9.5"/><path d="M21 15.2c-3.6-.5-6.5.6-9-3.2"/><path d="M3 15.2c3.2-1.8 5.8-1.9 9-3.2"/><path d="M6.2 4.6c2.6 1.5 4.4 3.5 5.2 6"/><path d="M19.4 6.5c-2.2 2.1-4.8 3.1-7.4 3.1"/><path d="M12 21.5c-1.8-2.6-2.4-5.2-1.3-8.1"/></svg>
         VOLEYBOL HAKEM
       </span>
       <span id="statusBadge" class="badge hidden"><span class="dot"></span><span id="statusText">CANLI</span></span>
@@ -349,9 +345,9 @@
       pollTimer = setInterval(() => fetchRoom(code), 1500);
     }
 
-    // Uygulamadaki MaterialCommunityIcons "volleyball" ikonuyla birebir aynı SVG
+    // Temiz, keskin voleybol topu vektör ikonu
     function volleyIconSvg(size, color) {
-      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="' + color + '" style="display:block;flex-shrink:0" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m1 2.07c3.07.38 5.57 2.52 6.54 5.36L13 5.65zm-5 1.01 3.55 2.05L4.07 11.4c.24-2.75 1.81-5.11 3.93-6.32M4.07 13.4l5.86-3.38 1.07.62v6.76l-5.6-3.23c-.7-.8-1.15-1.76-1.33-2.77m7.93 6.53v-7.24l6.89 3.98c-1.39 1.98-3.67 3.26-6.25 3.26-.22 0-.43 0-.64-.04m7.63-5.22-6.63-3.83V7.31l6.88 3.97c.08.45.12.91.12 1.38 0 .7-.13 1.38-.37 2.05"/></svg>';
+      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c2.2 3.2 2.8 6.4 0 9.5"/><path d="M21 15.2c-3.6-.5-6.5.6-9-3.2"/><path d="M3 15.2c3.2-1.8 5.8-1.9 9-3.2"/><path d="M6.2 4.6c2.6 1.5 4.4 3.5 5.2 6"/><path d="M19.4 6.5c-2.2 2.1-4.8 3.1-7.4 3.1"/><path d="M12 21.5c-1.8-2.6-2.4-5.2-1.3-8.1"/></svg>';
     }
 
     function renderHalf(team, label, isServing) {
@@ -376,9 +372,8 @@
         '</div>';
       const backHtml = '<div class="zone-back">' + back.map(tokenHtml).join('') + '</div>';
       const frontHtml = '<div class="zone-front">' + front.map(tokenHtml).join('') + '</div>';
-      const dashes = '<div class="dash-piece"></div><div class="dash-piece"></div><div class="dash-piece"></div>';
-      const attackHtml = '<div class="attack-abs ' + (label === 'A' ? 'left-side' : 'right-side') + '"><div class="dash-stack-top">' + dashes + '</div><div class="attack-solid"></div><div class="dash-stack-bottom">' + dashes + '</div></div>';
-      return '<div class="half">' + corners + (label === 'A' ? backHtml + frontHtml : frontHtml + backHtml) + attackHtml + '</div>';
+      const attackHtml = '<div class="attack-wrap"><div class="attack-dash-top"></div><div class="attack-solid"></div><div class="attack-dash-bottom"></div></div>';
+      return '<div class="half">' + corners + (label === 'A' ? backHtml + attackHtml + frontHtml : frontHtml + attackHtml + backHtml) + '</div>';
     }
 
     function renderPayload(p) {
