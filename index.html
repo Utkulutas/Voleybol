@@ -46,6 +46,7 @@
     }
     .badge.ended { background: #16A34A; }
     .badge.paused { background: #64748B; }
+    .badge.offline { background: #D97706; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
     .meta { font-size: 12px; color: var(--muted); font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .meta strong { color: var(--accent); }
@@ -266,9 +267,40 @@
 
     let activeCode = null;
     let pollTimer = null;
+    let tickTimer = null;
+    let networkError = false;
     // Yalnızca bu izleyicinin ekranında geçici saha yönü çevirme (kaydedilmez)
     let flipCourtView = false;
     let lastPayload = null;
+
+    function updateStatusAndClock() {
+      if (!lastPayload) return;
+      const p = lastPayload;
+      const badge = document.getElementById('statusBadge');
+      const statusText = document.getElementById('statusText');
+      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+      const staleMs = Math.max(0, Date.now() - (p.updatedAt || Date.now()));
+      const isConnLost = !p.isMatchCompleted && p.isLive && (!isOnline || networkError || staleMs > 60000);
+
+      badge.classList.remove('hidden', 'ended', 'paused', 'offline');
+      if (p.isMatchCompleted) { badge.classList.add('ended'); statusText.textContent = 'MAÇ BİTTİ'; }
+      else if (!p.isLive) { badge.classList.add('paused'); statusText.textContent = 'YAYIN DURDU'; }
+      else if (isConnLost) { badge.classList.add('offline'); statusText.textContent = 'BAĞLANTI KOPTU'; }
+      else { statusText.textContent = 'CANLI'; }
+
+      const extraSec = (p.isLive && p.matchStarted && !p.isMatchCompleted && !isConnLost)
+        ? Math.max(0, Math.floor(staleMs / 1000))
+        : 0;
+      const liveMatchSec = (p.matchElapsedSec || 0) + extraSec;
+      const liveSetSec = (p.setElapsedSec || 0) + extraSec;
+
+      document.getElementById('topMeta').innerHTML =
+        '<strong>' + p.setNumber + '. SET</strong> • ' + fmtTime(liveMatchSec) + ' (Set ' + fmtTime(liveSetSec) + ')' +
+        (p.tournamentName ? ' • ' + p.tournamentName : '');
+    }
+
+    window.addEventListener('offline', () => { networkError = true; updateStatusAndClock(); });
+    window.addEventListener('online', () => { networkError = false; if (activeCode) fetchRoom(activeCode); });
 
     function toggleCourtFlip() {
       flipCourtView = !flipCourtView;
@@ -316,7 +348,10 @@
 
     function showJoinView(errMsg) {
       if (pollTimer) clearInterval(pollTimer);
+      if (tickTimer) clearInterval(tickTimer);
       activeCode = null;
+      lastPayload = null;
+      networkError = false;
       document.getElementById('watchView').classList.add('hidden');
       document.getElementById('joinView').classList.remove('hidden');
       document.getElementById('statusBadge').classList.add('hidden');
@@ -349,16 +384,22 @@
           headers.Authorization = 'Bearer ' + SUPABASE_ANON_KEY;
         }
         const res = await fetch(url, { headers });
-        if (!res.ok) return;
+        if (!res.ok) {
+          networkError = true;
+          updateStatusAndClock();
+          return;
+        }
+        networkError = false;
         const rows = await res.json();
         const payload = rows && rows[0] ? rows[0].payload : null;
         if (!payload) {
-          document.getElementById('topMeta').innerHTML = 'Oda: <strong>' + code + '</strong> • Hakem yayını bekleniyor...';
+          document.getElementById('topMeta').innerHTML = 'Hakem yayını bekleniyor...';
           return;
         }
         renderPayload(payload);
       } catch (e) {
-        // Geçici ağ kopmalarında bir sonraki periyotta tekrar dener
+        networkError = true;
+        updateStatusAndClock();
       }
     }
 
@@ -368,8 +409,10 @@
       document.getElementById('joinView').classList.add('hidden');
       document.getElementById('watchView').classList.remove('hidden');
       if (pollTimer) clearInterval(pollTimer);
+      if (tickTimer) clearInterval(tickTimer);
       fetchRoom(code);
       pollTimer = setInterval(() => fetchRoom(code), 1500);
+      tickTimer = setInterval(() => updateStatusAndClock(), 1000);
     }
 
     // Uygulamadaki MaterialCommunityIcons "volleyball" ikonuyla birebir aynı içi dolu voleybol topu
@@ -432,16 +475,7 @@
       lastPayload = p;
       const flipBtn = document.getElementById('flipCourtBtn');
       if (flipBtn) flipBtn.classList.remove('hidden');
-      const badge = document.getElementById('statusBadge');
-      const statusText = document.getElementById('statusText');
-      badge.classList.remove('hidden', 'ended', 'paused');
-      if (p.isMatchCompleted) { badge.classList.add('ended'); statusText.textContent = 'MAÇ BİTTİ'; }
-      else if (p.isLive) { statusText.textContent = 'CANLI'; }
-      else { badge.classList.add('paused'); statusText.textContent = 'YAYIN DURDU'; }
-
-      document.getElementById('topMeta').innerHTML =
-        '<strong>' + p.roomCode + '</strong> • ' + p.setNumber + '. SET • ' + fmtTime(p.matchElapsedSec) +
-        (p.tournamentName ? ' • ' + p.tournamentName : '');
+      updateStatusAndClock();
 
       const banner = document.getElementById('timerBanner');
       if (p.isMatchCompleted && p.winnerName) {
