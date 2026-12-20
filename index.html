@@ -235,7 +235,7 @@
   <div id="joinView" class="join-wrap">
     <div class="join-card">
       <h1>Canlı Maç Ekranı</h1>
-      <input id="codeInput" class="code-input" placeholder="VH-4829" maxlength="8" />
+      <input id="codeInput" class="code-input" placeholder="Oda Kodu" maxlength="8" />
       <button class="btn primary" style="height:46px;font-size:15px" onclick="connectFromInput()">İzlemeye Başla</button>
       <p id="joinError" style="color:#EF4444;font-weight:700;display:none"></p>
     </div>
@@ -365,7 +365,7 @@
     function connectFromInput() {
       const code = normalizeCode(document.getElementById('codeInput').value);
       if (!code || code.length < 4) {
-        showJoinView('Lütfen geçerli bir oda kodu girin (ör. VH-4829).');
+        showJoinView('Lütfen geçerli bir oda kodu girin (ör. VH-1234).');
         return;
       }
       startWatching(code);
