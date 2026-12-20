@@ -54,6 +54,18 @@
       padding: 7px 11px; border-radius: 9px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .btn.primary { background: var(--accent); color: #080E1E; border-color: var(--accent); }
+    .theme-switch {
+      width: 54px; height: 28px; border-radius: 14px; border: 1px solid var(--border);
+      background: #1E293B; padding: 2px; cursor: pointer; position: relative;
+      display: inline-flex; align-items: center; transition: background 0.2s ease; flex-shrink: 0;
+    }
+    body.light .theme-switch { background: #CBD5E1; }
+    .theme-switch-thumb {
+      width: 22px; height: 22px; border-radius: 50%; background: #080E1E;
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+      transform: translateX(26px); transition: transform 0.22s ease, background 0.2s ease;
+    }
+    body.light .theme-switch-thumb { background: #FFFFFF; transform: translateX(0px); }
     .banner {
       background: var(--accent); color: #080E1E; text-align: center; padding: 7px 12px;
       font-weight: 900; font-size: 13px; display: none;
@@ -136,7 +148,7 @@
       flex: 1; background: var(--court-inner); border: 2.5px solid var(--line);
       display: flex; position: relative; min-height: 240px; overflow: visible;
     }
-    .half { flex: 1; display: flex; position: relative; padding: 6px 0; }
+    .half { flex: 1; display: flex; position: relative; }
     .net-wrap {
       width: 3.5px; background: var(--net); position: relative; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
@@ -192,10 +204,9 @@
       <span id="statusBadge" class="badge hidden"><span class="dot"></span><span id="statusText">CANLI</span></span>
     </div>
     <div id="topMeta" class="meta">Canlı Maç İzleyici</div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <button id="themeToggleBtn" class="btn" onclick="toggleTheme()" title="Tema Değiştir">☀️ Açık</button>
-      <button id="changeRoomBtn" class="btn hidden" onclick="showJoinView()">Oda Değiştir</button>
-    </div>
+    <button id="themeToggleBtn" class="theme-switch" onclick="toggleTheme()" title="Tema Değiştir" aria-label="Tema Değiştir">
+      <span id="themeSwitchThumb" class="theme-switch-thumb">🌙</span>
+    </button>
   </div>
 
   <div id="timerBanner" class="banner"></div>
@@ -239,8 +250,8 @@
     function applyTheme(mode) {
       const isLight = mode === 'light';
       document.body.classList.toggle('light', isLight);
-      const btn = document.getElementById('themeToggleBtn');
-      if (btn) btn.textContent = isLight ? '🌙 Koyu' : '☀️ Açık';
+      const thumb = document.getElementById('themeSwitchThumb');
+      if (thumb) thumb.textContent = isLight ? '☀️' : '🌙';
       try { localStorage.setItem('vh_watch_theme', mode); } catch (e) {}
     }
     function toggleTheme() {
@@ -281,7 +292,6 @@
       document.getElementById('watchView').classList.add('hidden');
       document.getElementById('joinView').classList.remove('hidden');
       document.getElementById('statusBadge').classList.add('hidden');
-      document.getElementById('changeRoomBtn').classList.add('hidden');
       document.getElementById('timerBanner').style.display = 'none';
       const errEl = document.getElementById('joinError');
       if (errMsg) { errEl.textContent = errMsg; errEl.style.display = 'block'; }
@@ -327,7 +337,6 @@
       document.getElementById('codeInput').value = code;
       document.getElementById('joinView').classList.add('hidden');
       document.getElementById('watchView').classList.remove('hidden');
-      document.getElementById('changeRoomBtn').classList.remove('hidden');
       if (pollTimer) clearInterval(pollTimer);
       fetchRoom(code);
       pollTimer = setInterval(() => fetchRoom(code), 1500);
