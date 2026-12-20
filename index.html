@@ -214,9 +214,12 @@
       <span id="statusBadge" class="badge hidden"><span class="dot"></span><span id="statusText">CANLI</span></span>
     </div>
     <div id="topMeta" class="meta">Canlı Maç İzleyici</div>
-    <button id="themeToggleBtn" class="theme-switch" onclick="toggleTheme()" title="Tema Değiştir" aria-label="Tema Değiştir">
-      <span id="themeSwitchThumb" class="theme-switch-thumb">🌙</span>
-    </button>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <button id="flipCourtBtn" class="btn hidden" onclick="toggleCourtFlip()" title="Saha Yönünü Değiştir" style="height:30px;padding:0 10px;font-size:12px">⇄ Saha</button>
+      <button id="themeToggleBtn" class="theme-switch" onclick="toggleTheme()" title="Tema Değiştir" aria-label="Tema Değiştir">
+        <span id="themeSwitchThumb" class="theme-switch-thumb">🌙</span>
+      </button>
+    </div>
   </div>
 
   <div id="timerBanner" class="banner"></div>
@@ -257,6 +260,16 @@
 
     let activeCode = null;
     let pollTimer = null;
+    // Yalnızca bu izleyicinin ekranında geçici saha yönü çevirme (kaydedilmez)
+    let flipCourtView = false;
+    let lastPayload = null;
+
+    function toggleCourtFlip() {
+      flipCourtView = !flipCourtView;
+      const btn = document.getElementById('flipCourtBtn');
+      if (btn) btn.classList.toggle('primary', flipCourtView);
+      if (lastPayload) renderPayload(lastPayload);
+    }
 
     function applyTheme(mode) {
       const isLight = mode === 'light';
@@ -303,6 +316,8 @@
       document.getElementById('watchView').classList.add('hidden');
       document.getElementById('joinView').classList.remove('hidden');
       document.getElementById('statusBadge').classList.add('hidden');
+      const flipBtn = document.getElementById('flipCourtBtn');
+      if (flipBtn) flipBtn.classList.add('hidden');
       document.getElementById('timerBanner').style.display = 'none';
       const errEl = document.getElementById('joinError');
       if (errMsg) { errEl.textContent = errMsg; errEl.style.display = 'block'; }
@@ -410,6 +425,9 @@
     }
 
     function renderPayload(p) {
+      lastPayload = p;
+      const flipBtn = document.getElementById('flipCourtBtn');
+      if (flipBtn) flipBtn.classList.remove('hidden');
       const badge = document.getElementById('statusBadge');
       const statusText = document.getElementById('statusText');
       badge.classList.remove('hidden', 'ended', 'paused');
@@ -434,8 +452,9 @@
         banner.style.display = 'none';
       }
 
-      const sideAKey = p.homeCourtSide === 'A' ? 'home' : 'away';
-      const sideBKey = p.homeCourtSide === 'A' ? 'away' : 'home';
+      const homeIsA = flipCourtView ? p.homeCourtSide !== 'A' : p.homeCourtSide === 'A';
+      const sideAKey = homeIsA ? 'home' : 'away';
+      const sideBKey = homeIsA ? 'away' : 'home';
       const left = p[sideAKey];
       const right = p[sideBKey];
       const leftSrv = p.servingTeam === sideAKey;
